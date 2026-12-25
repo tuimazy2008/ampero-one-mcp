@@ -1,0 +1,4 @@
+[submodule "ampero-re"]
+	path = ampero-re
+	url = https://github.com/tuimazy2008/ampero-re.git
+	branch = ampero-one

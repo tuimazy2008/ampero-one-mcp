@@ -1,0 +1,10 @@
+# Private / not ours to publish
+firmware-re/
+backups/
+captures/
+outreach/
+.alsa-dev/
+# Build and caches
+target/
+__pycache__/
+*.pyc
