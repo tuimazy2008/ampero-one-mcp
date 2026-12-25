@@ -55,7 +55,7 @@ def main():
     init = c.rpc("initialize", {"protocolVersion": "2025-06-18"})["result"]
     check("initialize", init["serverInfo"]["name"] == "ampero-one")
     tools = {t["name"] for t in c.rpc("tools/list")["result"]["tools"]}
-    check("tools/list", len(tools) == 13, f"{len(tools)} tools")
+    check("tools/list", len(tools) == 15, f"{len(tools)} tools")
 
     err, txt = c.call("select_preset", bank=a.bank, label=a.label)
     check("select_preset", not err and a.label in txt, txt)
@@ -73,36 +73,49 @@ def main():
     check("algorithm_params (current)", not err and all(q["current"] is not None for q in amp["params"]),
           amp["name"])
 
-    # live edits, each read back
-    def amp_block():
-        return next(b for b in json.loads(c.call("read_current_preset")[1])["blocks"] if b["module"] == "AMP")
+    def block(m):
+        return json.loads(c.call("read_current_preset")[1])["blocks"][m]
 
-    old = amp["params"][0]["current"]
-    new = 40 if old != 40 else 41
-    err, txt = c.call("set_param", module="AMP", param=0, value=new)
-    check("set_param", not err and list(amp_block()["params"].values())[0] == new, txt)
-    err, txt = c.call("set_param", module="AMP", param=99, value=1)
-    check("set_param refuses unknown parameter", err, txt)
-    err, txt = c.call("set_param", module="AMP", param=0, value=100000)
-    check("set_param refuses out-of-range value", err, txt)
+    # live edits by parameter name, in display units, each read back
+    first = amp["params"][0]["name"]
+    new = 40 if block("AMP")["params"][first] != 40 else 41
+    err, txt = c.call("set_param", module="AMP", param=first, value=new)
+    check("set_param by name", not err and block("AMP")["params"][first] == new, txt)
+    err, txt = c.call("set_param", module="AMP", param="NoSuchKnob", value=1)
+    check("set_param refuses unknown parameter", err, txt[:80])
+    err, txt = c.call("set_param", module="AMP", param=first, value=100000)
+    check("set_param refuses out-of-range value", err, txt[:80])
 
-    dly_on = next(b for b in p0["blocks"] if b["module"] == "DLY")["on"]
+    dly_on = p0["blocks"]["DLY"]["on"]
     err, txt = c.call("switch_module", module="DLY", on=not dly_on)
-    now = next(b for b in json.loads(c.call("read_current_preset")[1])["blocks"] if b["module"] == "DLY")["on"]
-    check("switch_module", not err and now == (not dly_on), txt)
+    check("switch_module", not err and block("DLY")["on"] == (not dly_on), txt)
 
     err, txt = c.call("set_volume", volume=33)
-    check("set_volume", not err and json.loads(c.call("read_current_preset")[1])["volume"] == 33, txt)
+    check("set_volume", not err and "33" in txt, txt)
     err, txt = c.call("set_tempo", bpm=140)
     check("set_tempo", not err and json.loads(c.call("read_current_preset")[1])["tempo"] == 140, txt)
 
-    for mod, alg in (("AMP", "Voxy 30HW Norm"), ("AMP", "Black Twin"), ("CAB", "0"), ("RVB", "Room")):
+    for mod, alg, want in (("AMP", "Voxy 30HW Norm", "Voxy 30HW Norm"), ("AMP", "Black Twin", "Black Twin"),
+                           ("CAB", "0", "Super Zep 1x6"), ("RVB", "Room", "Room"),
+                           ("AMP", "Marshall", "Marshell 800"), ("FX3", "chorus", "Aozora Chorus")):
         err, txt = c.call("set_algorithm", module=mod, algorithm=alg)
-        blk = next(b for b in json.loads(c.call("read_current_preset")[1])["blocks"] if b["module"] == mod)
-        want = alg if not alg.isdigit() else None
-        ok = not err and (blk["algorithm_name"] == want if want else blk["algorithm"] == int(alg))
-        check(f"set_algorithm {mod} -> {alg}", ok, txt)
-    knobs = json.loads(c.call("read_current_preset")[1])
+        check(f"set_algorithm {mod} -> {alg}", not err and block(mod)["model"] == want, txt)
+    err, txt = c.call("set_algorithm", module="AMP", algorithm="Nonexistent Amp 9000")
+    check("set_algorithm suggests on unknown name", err and "Closest" in txt, txt[:80])
+
+    # a value above 127 (stored as two 7-bit halves on the One) reads back exactly
+    c.call("set_algorithm", module="DLY", algorithm="Analog Eko")
+    err, txt = c.call("set_param", module="DLY", param="Time", value=1500)
+    check("set_param value above 127 reads back", not err and block("DLY")["params"]["Time"] == 1500, txt)
+
+    # the tone dictionary
+    err, txt = c.call("find_tone", query="Comfortably Numb solo")
+    check("find_tone finds an archetype", not err and "gilmour_lead" in txt)
+    err, txt = c.call("apply_tone", archetype="clean_funk", blocks={"DLY": {"on": False}})
+    now = json.loads(c.call("read_current_preset")[1])["blocks"]
+    check("apply_tone", not err and "NOT changed" not in txt and now["AMP"]["model"] == "Black Twin"
+          and "Comprosso" in (now["FX1"]["model"], now["FX2"]["model"])
+          and now["AMP"]["params"]["Treble"] == 65 and now["DLY"]["on"] is False, txt.replace("\n", " | ")[:160])
     err, txt = c.call("diff_with_saved")
     check("diff_with_saved shows the edits", not err and "0x" in txt)
 
@@ -119,6 +132,8 @@ def main():
     before = c.call("diff_with_saved")[1]
     err, txt = c.call("set_algorithm", module="AMP", algorithm="Black Twin")
     check("set_algorithm refuses AMP with EXP assignment", err and "expressão" in txt, txt[:90])
+    err, txt = c.call("apply_tone", blocks={"AMP": {"model": "Black Twin"}})
+    check("apply_tone reports the refused block", not err and "AMP: NOT changed" in txt, txt[:90])
     err, txt = c.call("diff_with_saved")
     check("refusal sent nothing", not err and txt == before)
 

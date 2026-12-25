@@ -11,6 +11,9 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
+
+import tone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLI = os.path.join(HERE, "ampero-re", "client", "target", "release", "ampero")
@@ -21,6 +24,9 @@ MODULES = ["FX1", "FX2", "AMP", "NR", "CAB", "EQ", "FX3", "DLY", "RVB"]
 
 class ToolError(Exception):
     pass
+
+
+ToolErrors = (ToolError, tone.ToneError, KeyError, ValueError, TypeError)
 
 
 def cli(*args, timeout=60):
@@ -54,24 +60,16 @@ def module(m):
 
 
 def preset_view(p):
-    """A compact preset, with parameter names for each block."""
-    out = {k: p[k] for k in ("bank", "label", "name", "volume", "tempo", "chain") if k in p}
-    out["ctrl_targets"] = p.get("ctrl_targets")
-    out["ctrl_functions"] = p.get("ctrl_functions")
-    out["exp"] = p.get("exp")
-    blocks = []
+    """A compact preset: per block the model, on/off and parameters by name in display units."""
+    out = {k: p[k] for k in ("bank", "label", "name", "tempo", "chain") if k in p}
+    blocks = {}
     for b in p["blocks"]:
-        names = []
-        try:
-            meta = json.loads(cli("params", b["module"], b["algorithm"]))
-            names = [q["name"] for q in meta["params"]]
-        except ToolError:
-            pass
-        params = {f"{i}:{n}": v for i, (n, v) in enumerate(zip(names, b["params"]))} \
-            if names else b["params"]
-        blocks.append({"module": b["module"], "on": b["on"], "algorithm": b["algorithm"],
-                       "algorithm_name": b["algorithm_name"], "params": params})
+        blocks[b["module"]] = {"model": b["algorithm_name"], "on": b["on"],
+                               "params": tone.named_params(b["module"], b["algorithm"], b["params"])}
     out["blocks"] = blocks
+    if p.get("exp"):
+        out["expression_pedal_controls"] = sorted({e["target"]["module"] for e in p["exp"]
+                                                   if e.get("target", {}).get("module")})
     return out
 
 
@@ -99,16 +97,23 @@ def t_algorithm_params(a):
     return json.loads(cli(*args))
 
 
+def current_alg(m):
+    cur = cli_json("current")
+    b = next(x for x in cur["blocks"] if x["module"] == m)
+    return b, tone.algorithm(m, b["algorithm"])
+
+
+def set_one_param(m, alg, key, value):
+    q = tone.find_param(alg, key)
+    raw = tone.to_raw(q, value)
+    cli("set", m, q["index"], raw)
+    return f"{q['name']}={tone.to_display(q, raw)}"
+
+
 def t_set_param(a):
-    m, i, v = module(a["module"]), int(a["param"]), int(a["value"])
-    meta = json.loads(cli("params", m))  # the block's current algorithm
-    ps = {q["index"]: q for q in meta["params"]}
-    if i not in ps:
-        raise ToolError(f"{meta['name']} has no parameter {i}; valid: {sorted(ps)}")
-    q = ps[i]
-    if not q["min"] <= v <= q["max"]:
-        raise ToolError(f"{q['name']} takes {q['min']:g}..{q['max']:g}, got {v}")
-    return cli("set", m, i, v).strip()
+    m = module(a["module"])
+    _, alg = current_alg(m)
+    return f"{m} {alg['name']}: " + set_one_param(m, alg, a["param"], a["value"])
 
 
 def t_switch_module(a):
@@ -118,8 +123,77 @@ def t_switch_module(a):
 def t_set_algorithm(a):
     # The CLI parks quick knobs that point at this block, changes the effect and points them back
     # (a USB effect change with a quick knob on that block crashes the Ampero One, audio.c:2944).
-    return cli("algo", module(a["module"]), a["algorithm"]).strip() + \
-        " (its parameters are now the defaults)"
+    m = module(a["module"])
+    code, name = tone.resolve_model(m, a["algorithm"])
+    cli("algo", m, code)
+    return f"{m} is now {name} (its parameters are now the defaults)"
+
+
+def t_find_tone(a):
+    return tone.find_tone(a["query"])
+
+
+def t_apply_tone(a):
+    """Apply an archetype and/or per-block settings; report exactly what did and did not apply."""
+    spec = {}
+    if a.get("archetype"):
+        arch = tone.DICT["archetypes"].get(a["archetype"])
+        if not arch:
+            raise ToolError(f"unknown archetype {a['archetype']!r}; known: "
+                            + ", ".join(tone.DICT["archetypes"]))
+        spec = json.loads(json.dumps(arch["blocks"]))
+    for b, s in (a.get("blocks") or {}).items():
+        b = module(b)
+        merged = spec.setdefault(b, {})
+        if "model" in s and s["model"] != merged.get("model"):
+            merged["params"] = {}
+        merged.update({k: v for k, v in s.items() if k != "params"})
+        merged.setdefault("params", {}).update(s.get("params") or {})
+    if not spec:
+        raise ToolError("give an archetype (see find_tone) and/or blocks")
+    preset = cli_json("current")
+    cur = {b["module"]: b for b in preset["blocks"]}
+    exp = {e["target"]["module"] for e in preset.get("exp") or [] if e.get("target", {}).get("module")}
+    report = []
+    # FX1 and FX2 hold the same effects and both sit before the amp: when the expression pedal
+    # controls one of them (often a wah on FX1), use the other one for the archetype's effect
+    for a_, b_ in (("FX1", "FX2"), ("FX2", "FX1")):
+        if a_ in spec and spec[a_].get("model") and a_ in exp and b_ not in spec and b_ not in exp:
+            spec[b_] = spec.pop(a_)
+            report.append(f"{a_} is controlled by the expression pedal, so {spec[b_]['model']} goes into {b_}")
+    for m in tone.MODULES:
+        if m not in spec:
+            continue
+        s, done, failed = spec[m], [], []
+        code = cur[m]["algorithm"]
+        if s.get("model"):
+            try:
+                code, name = tone.resolve_model(m, s["model"])
+                if code != cur[m]["algorithm"]:
+                    cli("algo", m, code)
+                done.append(f"model {name}")
+            except ToolErrors as e:
+                report.append(f"{m}: NOT changed: {e}")
+                continue
+        alg = tone.algorithm(m, code)
+        for k, v in (s.get("params") or {}).items():
+            try:
+                done.append(set_one_param(m, alg, k, v))
+            except ToolErrors as e:
+                failed.append(f"{k}: {e}")
+        if "on" in s and bool(s["on"]) != cur[m]["on"]:
+            try:
+                cli("switch", m, "on" if s["on"] else "off")
+                done.append("on" if s["on"] else "off")
+            except ToolErrors as e:
+                failed.append(f"on/off: {e}")
+        elif "on" in s:
+            done.append("on" if s["on"] else "off")
+        line = f"{m}: " + (", ".join(done) or "nothing to change")
+        if failed:
+            line += " | FAILED: " + "; ".join(failed)
+        report.append(line)
+    return "\n".join(report)
 
 
 def t_set_volume(a):
@@ -132,7 +206,14 @@ def t_set_tempo(a):
 
 def t_select_preset(a):
     cli("--bank", int(a["bank"]), "select", a["label"])
-    p = cli_json("current")
+    for attempt in range(4):  # the pedal can take a moment to load the preset
+        time.sleep(0.3)
+        try:
+            p = cli_json("current")
+            break
+        except ToolError:
+            if attempt == 3:
+                raise
     return f'now on bank {p["bank"]} {p["label"]} "{p["name"]}" (unsaved edits on the old preset are lost)'
 
 
@@ -166,23 +247,32 @@ BANK = {"type": "integer", "enum": [0, 1], "description": "Bank 0 or 1 (see list
 
 TOOLS = {
     "read_current_preset": (t_read_current_preset,
-        "Read the pedal's current preset (edit buffer, including unsaved changes): blocks, algorithms, named parameter values, volume, tempo, chain, CTRL and EXP assignments.",
+        "Read the pedal's current preset (edit buffer, including unsaved changes): per block the model, on/off and parameters by name in the units shown on the pedal; tempo; chain; blocks controlled by the expression pedal (their model cannot be changed from here).",
         {}, []),
     "read_saved_preset": (t_read_saved_preset, "Read a preset as stored in the pedal's memory.",
         {"bank": BANK, "label": LABEL}, ["bank", "label"]),
     "list_presets": (t_list_presets, "List all 198 presets (bank, label, name). Takes ~2 s.", {}, []),
+    "find_tone": (t_find_tone,
+        "START HERE for any tone request. Looks up the tone dictionary: ready-made archetypes (e.g. gilmour_lead, clean_funk, modern_metal_rhythm) with block settings, real gear names mapped to this pedal's model names (Marshall -> Marshell 800, Mesa -> Rector Dual M), which block holds each effect type, and what to change for words like 'brighter'. Then use apply_tone.",
+        {"query": {"type": "string", "description": "The user's request, e.g. 'Comfortably Numb solo', 'add chorus', 'more gain'"}},
+        ["query"]),
+    "apply_tone": (t_apply_tone,
+        "Apply a whole tone in one call: an archetype from find_tone and/or per-block settings. Blocks: FX1/FX2 (drive, fuzz, boost, wah, compressor), AMP, NR (gate), CAB, EQ, FX3 (chorus, flanger, phaser, tremolo), DLY (delay only), RVB (reverb only). Models may be given by real gear name. Parameters by NAME in the units shown on the pedal. Returns one line per block; lines with NOT changed or FAILED were not applied: tell the user.",
+        {"archetype": {"type": "string", "description": "Archetype name from find_tone (optional)"},
+         "blocks": {"type": "object", "description": "Optional overrides, e.g. {\"DLY\": {\"model\": \"Analog Eko\", \"on\": true, \"params\": {\"Mix\": 25, \"Time\": 450}}, \"RVB\": {\"on\": false}}"}},
+        []),
     "list_algorithms": (t_list_algorithms, "List the algorithms (amp models, effects…) available for a block, with codes.",
         {"module": MOD}, ["module"]),
     "algorithm_params": (t_algorithm_params,
         "Parameter names, ranges and options of an algorithm. Without code: the block's current algorithm, with current values.",
         {"module": MOD, "code": {"type": "integer"}}, ["module"]),
     "set_param": (t_set_param,
-        "Change one parameter of a block in the current preset (live, not saved). param is the index from algorithm_params; value is the raw value within min..max.",
-        {"module": MOD, "param": {"type": "integer"}, "value": {"type": "integer"}}, ["module", "param", "value"]),
+        "Change one parameter of a block in the current preset (live, not saved). param: the parameter NAME as shown by read_current_preset (e.g. 'Gain', 'Mix', 'Time'); value: in the units shown on the pedal, or an option name like 'On'. Parameter names differ between models.",
+        {"module": MOD, "param": {"type": "string"}, "value": {"type": ["number", "string"]}}, ["module", "param", "value"]),
     "switch_module": (t_switch_module, "Turn a block on or off in the current preset (live, not saved).",
         {"module": MOD, "on": {"type": "boolean"}}, ["module", "on"]),
     "set_algorithm": (t_set_algorithm,
-        "Change a block's algorithm (e.g. another amp or cab model) in the current preset, by name or code (live, not saved). Its parameters reset to defaults, and quick knobs that pointed at the block now point at its setting 0, as when changed on the pedal. Refused if an expression-pedal assignment points at the block.",
+        "Change a block's algorithm (e.g. another amp or cab model) in the current preset (live, not saved). Accepts the pedal's model name, a real gear name ('Marshall', 'Big Muff') or an effect type ('chorus'). Its parameters reset to defaults, and quick knobs that pointed at the block now point at its setting 0, as when changed on the pedal. Refused if an expression-pedal assignment points at the block.",
         {"module": MOD, "algorithm": {"type": "string", "description": "Name (e.g. 'Spring') or numeric code"}},
         ["module", "algorithm"]),
     "set_volume": (t_set_volume, "Set the current preset's patch volume, 0-99 (live, not saved).",
@@ -220,7 +310,7 @@ def handle(req):
             res = tool[0](p.get("arguments") or {})
             text = res if isinstance(res, str) else json.dumps(res, ensure_ascii=False)
             return {"content": [{"type": "text", "text": text or "ok"}]}
-        except (ToolError, KeyError, ValueError) as e:
+        except ToolErrors as e:
             return {"content": [{"type": "text", "text": f"error: {e}"}], "isError": True}
     if rid is None:
         return None  # notification

@@ -24,20 +24,64 @@ Tested on one Ampero One with firmware V3.1, on Linux (ALSA). See [Validation](#
 
 | MCP tool | What it does |
 |---|---|
-| `read_current_preset` | Current preset including unsaved edits: blocks, models, named parameter values, chain, CTRL/EXP assignments |
+| `find_tone` | Looks up the [tone dictionary](#tone-dictionary): archetypes ("Gilmour-style lead", "clean funk", "modern metal rhythm"…), real gear names → this pedal's models, which block holds which effect |
+| `apply_tone` | Applies a whole tone in one call (an archetype and/or per-block settings) and reports, block by block, what did and did not apply |
+| `read_current_preset` | Current preset including unsaved edits: per block the model, on/off and parameters by name, in the units shown on the pedal |
 | `read_saved_preset` | A preset as stored on the pedal |
 | `list_presets` | All 198 presets (factory + user bank), ~2 s |
 | `list_algorithms` | Models available for a block (amps, cabs, drives, delays…) |
 | `algorithm_params` | Parameter names, ranges and options of a model, with current values |
-| `set_param` | Change one parameter live (range-checked) |
+| `set_param` | Change one parameter by name (`Gain`, `Time`…) in display units, range-checked |
 | `switch_module` | Turn a block (FX1, FX2, AMP, NR, CAB, EQ, FX3, DLY, RVB) on or off |
-| `set_algorithm` | Change a block's model: amp, cab, drive, reverb… (see the crash workaround below) |
+| `set_algorithm` | Change a block's model, also by real gear name ("Marshall" → Marshell 800) or effect type ("chorus"); see the crash workaround below |
 | `set_volume`, `set_tempo` | Patch volume 0-99, tempo 40-250 BPM |
 | `select_preset` | Switch presets |
 | `diff_with_saved` | Show unsaved changes |
 | `save_preset` | Write to a **user-bank** slot. It needs `confirm=true` and backs up the old slot to `backups/` first |
 
 All edits are live and unsaved until `save_preset`. Selecting the preset again discards them.
+
+## Tone dictionary
+
+[`tone_dictionary.json`](tone_dictionary.json) gives a model something to start from instead
+of guessing. Hotone's model names are parodies (Marshell, Messe, Eddie 51), and parameter sets
+differ between models, which is where small models get lost.
+
+- **15 archetypes** (clean funk, jazz, country, surf, blues, British chime, classic rock,
+  80s rock lead, Gilmour-style lead, modern metal, thrash, high-gain lead, stoner, shoegaze,
+  ambient), each with styles to match ("pink floyd", "metallica", "фанк"…) and block settings
+  by parameter name.
+- **56 real-gear aliases** (JCM800, Twin Reverb, AC30, Rectifier, 5150, Big Muff, Tube Screamer…).
+  Hotone doesn't publish its references; guesses are marked `"likely"`.
+- **17 effect types** with the block that holds them, Russian synonyms included.
+- **Word hints**: what to change for "brighter", "less muddy", "more space".
+
+`python3 tests/check_dictionary.py` checks every model, parameter name and range against the
+pedal's parameter table. **The archetype settings are starting points and have not been
+tuned by ear yet.** Corrections and new archetypes are welcome as pull requests.
+
+## Local models (LM Studio)
+
+The server works with local models through LM Studio (0.3.17+), with no cloud account. Add it
+to `~/.lmstudio/mcp.json`:
+
+```json
+{ "mcpServers": { "ampero-one": { "command": "python3", "args": ["/path/to/ampero-one-mcp/mcp_server.py"] } } }
+```
+
+`tests/llm_eval.py` runs a set of requests through a local model and logs every tool call.
+Qwen3-14B (Q4, fits in 12 GB of VRAM) on an RX 7700 XT, same eight requests, before and after
+adding `find_tone`/`apply_tone`, name lookup and parameters by name:
+
+| Request | Before: calls / errors / time | After |
+|---|---|---|
+| Turn off the reverb | 1 / 0 / 10 s | 1 / 0 / 11 s |
+| Less gain | 2 / 0 / 25 s | 3 / 0 / 31 s |
+| Clean funk tone | 6 / 0 / 54 s (parameters by guessed index) | 2 / 0 / 47 s |
+| Comfortably Numb solo | 13 / 0 / 90 s (amp unchanged, guessed indices) | 2 / 0 / 32 s |
+| Heavy metal rhythm | 17 / 2 / 178 s | 2 / 0 / 35 s |
+| Marshall-style amp | 3 / 1 / 38 s | 1 / 0 / 19 s |
+| "Добавь хорус и немного ревера" | 4 / 1 / 53 s (claimed a change that failed) | 3 / 0 / 71 s |
 
 ![The pedal's edit screen with the signal chain](docs/img/ampero-one.jpg)
 
@@ -49,12 +93,11 @@ All edits are live and unsaved until `save_preset`. Selecting the preset again d
   The tool works around it: it moves those knobs to another block, changes the model,
   then points them back at the block (setting 0, as the pedal's own menu does). Details:
   [docs/firmware-notes.md](docs/firmware-notes.md).
-- **Blocks driven by the expression pedal are refused.** If an EXP assignment points
-  at the block, `set_algorithm` refuses to change it, because that case is untested.
-- **Patch volume readback** in `read_current_preset` can be 256 too high (a decoding bug).
-  Setting the volume works.
-- **Parameter values ≥ 128** sent with `set_param` may land on the wrong value on some
-  parameters. Values below 128 are fine.
+- **Blocks driven by the expression pedal keep their model.** If an EXP assignment points
+  at the block, its model is not changed from the computer, because that case is untested.
+  `apply_tone` moves an archetype's FX1 effect to FX2 (or back) when that one is free.
+- **Patch volume readback** can be wrong on some presets (a decoding issue still being
+  investigated), so `read_current_preset` leaves it out. Setting the volume works.
 - **Factory bank is read-only.** `save_preset` only writes to bank 1 (user presets).
 - Not supported: global settings, IR loading, firmware updates, the looper, drum machine
   and audio interface settings.
@@ -119,24 +162,25 @@ A="ampero-re/client/target/release/ampero --port MP80"
 $A current                 # current preset
 $A algos AMP               # amp models
 $A algo CAB 'Black Vint 1x12'     # change the cab model (with the quick-knob workaround)
-$A set AMP 0 60            # AMP parameter 0 = 60
+$A set AMP 0 60            # AMP parameter 0 = 60 (raw value)
 $A switch DLY off
 ```
 
 ## Validation
 
 `tests/validate_mcp.py` runs the MCP server over stdio against a real pedal and checks
-every tool: reads, live edits with readback, model changes on AMP, CAB and RVB with quick knobs
-assigned, the EXP refusal, a save with readback, and that reselecting the preset leaves
-no edits behind.
+every tool: reads, live edits by parameter name with readback (including a value above
+127), model changes on AMP, CAB and RVB with quick knobs assigned, name lookup ("Marshall",
+"chorus"), `find_tone`/`apply_tone`, the EXP refusal, a save with readback, and that
+reselecting the preset leaves no edits behind.
 
 ```sh
 python3 tests/validate_mcp.py --bank 1 --label P02-2 --exp-label P03-1   # add --no-save to skip the save test
 ```
 
 The `--label` slot is edited and (unless `--no-save`) overwritten with its own contents.
-`--exp-label` should be a user preset with an EXP assignment on AMP. Last run: 24/24 checks
-passed (firmware V3.1).
+`--exp-label` should be a user preset with an EXP assignment on AMP. Last run: 30/30 checks
+passed with `--no-save` (firmware V3.1); the save check passed in earlier runs.
 
 ## How the Ampero One differs from the original Ampero
 

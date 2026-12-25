@@ -1,0 +1,1507 @@
+{
+  "about": "Vocabulary for models controlling a Hotone Ampero One. Model names below are the pedal's own names. Real-gear names are only hints about what a model resembles (Hotone does not state its references); 'likely' marks a guess from the name. Archetype settings are starting points, not verified by ear unless 'verified' is true. Parameter values are in the units shown on the pedal (display units).",
+  "blocks": {
+    "FX1": "drive, fuzz, boost, compressor, wah, octave, filter, modulation (chorus, flanger, phaser, tremolo, vibe): usually before the amp: wah, compressor, drive, fuzz, boost",
+    "FX2": "same effect list as FX1; usually before the amp: second drive or boost",
+    "AMP": "amp model (preamp + power amp); the main source of gain",
+    "NR": "noise gate: Smart Gate, Fast Gate, Custom Gate",
+    "CAB": "speaker cabinet + microphone",
+    "EQ": "equalizer after the cabinet: Guitar EQ 1/2, Para EQ, Graphic EQ, V-EQ",
+    "FX3": "same effect list as FX1; after the amp: chorus, flanger, phaser, tremolo",
+    "DLY": "delay / echo only",
+    "RVB": "reverb only: Room, Hall, Church, Plate, Spring, Izumi, Northstar, Oceandeep, Sweet Space, Shimmer"
+  },
+  "effect_types": {
+    "reverb": {
+      "block": "RVB",
+      "models": [
+        "Room",
+        "Hall",
+        "Church",
+        "Plate",
+        "Spring",
+        "Shimmer",
+        "Sweet Space",
+        "Oceandeep",
+        "Northstar",
+        "Izumi"
+      ],
+      "aliases": [
+        "ревер",
+        "реверб",
+        "реверберац",
+        "эхо зала"
+      ]
+    },
+    "delay": {
+      "block": "DLY",
+      "models": [
+        "Analog Eko",
+        "Tube Eko",
+        "Pure Eko",
+        "Slapback",
+        "Ping Pong",
+        "Dual Eko",
+        "2290 Mod",
+        "Mag Eko",
+        "Ekopress 80",
+        "Lofi Eko",
+        "Ekoverb"
+      ],
+      "aliases": [
+        "дилэй",
+        "дилей",
+        "делэй",
+        "эхо"
+      ]
+    },
+    "chorus": {
+      "block": "FX3",
+      "also": [
+        "FX1",
+        "FX2"
+      ],
+      "models": [
+        "Aozora Chorus",
+        "Grand Choruium",
+        "Liquid C",
+        "Aquaria M",
+        "Choruium B",
+        "Detune"
+      ],
+      "aliases": [
+        "хорус"
+      ]
+    },
+    "flanger": {
+      "block": "FX3",
+      "also": [
+        "FX1",
+        "FX2"
+      ],
+      "models": [
+        "Jetter",
+        "Jetter B",
+        "Jetter N",
+        "Trem Jet"
+      ],
+      "aliases": [
+        "фленджер",
+        "флэнджер"
+      ]
+    },
+    "phaser": {
+      "block": "FX3",
+      "also": [
+        "FX1",
+        "FX2"
+      ],
+      "models": [
+        "90 Phaser",
+        "Green Phaser",
+        "Twirl N",
+        "Twirl P"
+      ],
+      "aliases": [
+        "фейзер",
+        "фэйзер"
+      ]
+    },
+    "tremolo": {
+      "block": "FX3",
+      "also": [
+        "FX1",
+        "FX2"
+      ],
+      "models": [
+        "Custom Trem",
+        "Pulser",
+        "Shiver",
+        "Shiver T"
+      ],
+      "aliases": [
+        "тремоло"
+      ]
+    },
+    "vibe": {
+      "block": "FX3",
+      "also": [
+        "FX1",
+        "FX2"
+      ],
+      "models": [
+        "Minivibe",
+        "Grand Vibrato"
+      ],
+      "aliases": [
+        "вайб"
+      ]
+    },
+    "rotary": {
+      "block": "FX3",
+      "also": [
+        "FX1",
+        "FX2"
+      ],
+      "models": [
+        "Revolver",
+        "Helicopter"
+      ],
+      "note": "likely rotary-speaker type effects; not reverbs",
+      "aliases": [
+        "ротари",
+        "лесли"
+      ]
+    },
+    "overdrive": {
+      "block": "FX1",
+      "also": [
+        "FX2"
+      ],
+      "models": [
+        "Green Drive",
+        "Screamood",
+        "Dr. Blues",
+        "Yellow Drive",
+        "Super Drive",
+        "Tube Clipper",
+        "Zen Garden",
+        "Prince Of Drive",
+        "Blues Butter",
+        "Force Drive",
+        "Swarm Drive",
+        "Direct Touch"
+      ],
+      "aliases": [
+        "овердрайв",
+        "перегруз"
+      ]
+    },
+    "distortion": {
+      "block": "FX1",
+      "also": [
+        "FX2"
+      ],
+      "models": [
+        "Plustortion",
+        "Black Tail",
+        "Smooth Dist",
+        "Governor",
+        "Crunchist",
+        "Purple Plexi",
+        "Panama Lead",
+        "Solid Steel"
+      ],
+      "aliases": [
+        "дисторшн",
+        "дисторшен",
+        "искажен"
+      ]
+    },
+    "fuzz": {
+      "block": "FX1",
+      "also": [
+        "FX2"
+      ],
+      "models": [
+        "Big Pie",
+        "Face Fuzz",
+        "Bend Fuzz"
+      ],
+      "aliases": [
+        "фузз",
+        "фуз"
+      ]
+    },
+    "boost": {
+      "block": "FX1",
+      "also": [
+        "FX2"
+      ],
+      "models": [
+        "Pristine Boost",
+        "Affinity Boost",
+        "Beefy Boost",
+        "FET Boost",
+        "Micro Boost",
+        "Forest Boost"
+      ],
+      "aliases": [
+        "буст"
+      ]
+    },
+    "compressor": {
+      "block": "FX1",
+      "also": [
+        "FX2"
+      ],
+      "models": [
+        "Comprosso",
+        "Comparoma 4",
+        "Squeezer",
+        "Blue Sustainer"
+      ],
+      "aliases": [
+        "компрессор"
+      ]
+    },
+    "wah": {
+      "block": "FX1",
+      "also": [
+        "FX2"
+      ],
+      "models": [
+        "Cry Wah",
+        "Voxy Wah",
+        "Petrus Wah",
+        "Crier",
+        "Toucher"
+      ],
+      "aliases": [
+        "вау",
+        "квакуш"
+      ]
+    },
+    "octave": {
+      "block": "FX1",
+      "also": [
+        "FX2"
+      ],
+      "models": [
+        "Clean Octa",
+        "Dirty Octa",
+        "Pitch Shift",
+        "Harmony"
+      ],
+      "aliases": [
+        "октав"
+      ]
+    },
+    "noise gate": {
+      "block": "NR",
+      "models": [
+        "Smart Gate",
+        "Fast Gate",
+        "Custom Gate"
+      ],
+      "aliases": [
+        "гейт",
+        "шумодав",
+        "шумоподав"
+      ]
+    },
+    "eq": {
+      "block": "EQ",
+      "models": [
+        "Guitar EQ 1",
+        "Guitar EQ 2",
+        "Para EQ",
+        "Graphic EQ",
+        "V-EQ"
+      ],
+      "aliases": [
+        "эквалайзер"
+      ]
+    }
+  },
+  "gear_aliases": {
+    "_note": "real gear name (lowercase) -> Ampero model names, best first",
+    "fender twin": {
+      "block": "AMP",
+      "models": [
+        "Black Twin"
+      ],
+      "cab": "Black Twin 2x12"
+    },
+    "twin reverb": {
+      "block": "AMP",
+      "models": [
+        "Black Twin"
+      ],
+      "cab": "Black Twin 2x12"
+    },
+    "deluxe reverb": {
+      "block": "AMP",
+      "models": [
+        "Black Deluxe",
+        "Black Deluxe+"
+      ]
+    },
+    "fender deluxe": {
+      "block": "AMP",
+      "models": [
+        "Black Deluxe",
+        "Tweed Lux"
+      ]
+    },
+    "tweed deluxe": {
+      "block": "AMP",
+      "models": [
+        "Tweed Lux"
+      ]
+    },
+    "bassman": {
+      "block": "AMP",
+      "models": [
+        "Baseman Norm",
+        "Baseman Bright"
+      ],
+      "cab": "Baseman 4x10"
+    },
+    "princeton": {
+      "block": "AMP",
+      "models": [
+        "Black Prince",
+        "Tweed Prince"
+      ]
+    },
+    "fender": {
+      "block": "AMP",
+      "models": [
+        "Black Twin",
+        "Black Deluxe",
+        "Baseman Norm",
+        "Tweed Lux",
+        "Black Prince"
+      ]
+    },
+    "vox": {
+      "block": "AMP",
+      "models": [
+        "Voxy 30HW TB",
+        "Voxy 30HW Norm"
+      ],
+      "cab": "Voxy 2x12"
+    },
+    "ac30": {
+      "block": "AMP",
+      "models": [
+        "Voxy 30HW TB",
+        "Voxy 30HW Norm"
+      ],
+      "cab": "Voxy 2x12"
+    },
+    "marshall": {
+      "block": "AMP",
+      "models": [
+        "Marshell 800",
+        "Marshell SLP",
+        "Marshell 50",
+        "Marshell 45",
+        "Marshell 900"
+      ],
+      "cab": "UK Lead 4x12"
+    },
+    "jcm800": {
+      "block": "AMP",
+      "models": [
+        "Marshell 800"
+      ],
+      "cab": "UK Lead 4x12"
+    },
+    "jcm900": {
+      "block": "AMP",
+      "models": [
+        "Marshell 900"
+      ]
+    },
+    "plexi": {
+      "block": "AMP",
+      "models": [
+        "Marshell SLP",
+        "Marshell SLP Jump",
+        "Marshell 50"
+      ]
+    },
+    "jtm45": {
+      "block": "AMP",
+      "models": [
+        "Marshell 45",
+        "Marshell 45 Jump"
+      ]
+    },
+    "mesa": {
+      "block": "AMP",
+      "models": [
+        "Rector Dual M",
+        "Rector Dual V",
+        "Messe IIC+ 1",
+        "Messe IV Lead 1"
+      ],
+      "cab": "Rector 4x12"
+    },
+    "rectifier": {
+      "block": "AMP",
+      "models": [
+        "Rector Dual M",
+        "Rector Dual V"
+      ],
+      "cab": "Rector 4x12"
+    },
+    "mark iic+": {
+      "block": "AMP",
+      "models": [
+        "Messe IIC+ 1",
+        "Messe IIC+ 2",
+        "Messe IIC+ 3"
+      ]
+    },
+    "mark iv": {
+      "block": "AMP",
+      "models": [
+        "Messe IV Lead 1",
+        "Messe IV Lead 2"
+      ]
+    },
+    "5150": {
+      "block": "AMP",
+      "models": [
+        "Eddie 51"
+      ],
+      "cab": "Eddie 4x12"
+    },
+    "evh": {
+      "block": "AMP",
+      "models": [
+        "Eddie 51"
+      ],
+      "cab": "Eddie 4x12"
+    },
+    "peavey": {
+      "block": "AMP",
+      "models": [
+        "Eddie 51"
+      ]
+    },
+    "engl": {
+      "block": "AMP",
+      "models": [
+        "Engle Saga 1",
+        "Powerengle Lead"
+      ],
+      "cab": "Engle 4x12"
+    },
+    "diezel": {
+      "block": "AMP",
+      "models": [
+        "Dizzle VH S",
+        "Dizzle VH B"
+      ],
+      "cab": "Dizzle 4x12"
+    },
+    "bogner": {
+      "block": "AMP",
+      "models": [
+        "Boger XT Red M",
+        "Boger XT Blue V"
+      ],
+      "cab": "Boger 4x12"
+    },
+    "friedman": {
+      "block": "AMP",
+      "models": [
+        "Fryman B1",
+        "Fryman HB"
+      ]
+    },
+    "soldano": {
+      "block": "AMP",
+      "models": [
+        "Soloist 100 Lead",
+        "Soloist 100 Crunch"
+      ],
+      "cab": "Soloist 4x12"
+    },
+    "orange": {
+      "block": "AMP",
+      "models": [
+        "Tangerine R100",
+        "Tang A30 Drive",
+        "Tang A30 Clean"
+      ],
+      "cab": "Tang 4x12"
+    },
+    "dumble": {
+      "block": "AMP",
+      "models": [
+        "Dumbell Drive"
+      ],
+      "cab": "Dumbell 4x12"
+    },
+    "matchless": {
+      "block": "AMP",
+      "models": [
+        "Match 30 Clean"
+      ],
+      "cab": "Match Twin 2x12"
+    },
+    "roland jc": {
+      "block": "AMP",
+      "models": [
+        "Jazz Clean"
+      ],
+      "cab": "Jazz Twin 2x12",
+      "likely": true
+    },
+    "jazz chorus": {
+      "block": "AMP",
+      "models": [
+        "Jazz Clean"
+      ],
+      "cab": "Jazz Twin 2x12",
+      "likely": true
+    },
+    "hiwatt": {
+      "block": "CAB",
+      "models": [
+        "Hiway 4x12"
+      ],
+      "likely": true
+    },
+    "ampeg": {
+      "block": "AMP",
+      "models": [
+        "Ampage Classic",
+        "Ampage Flip"
+      ],
+      "cab": "Ampage 8x10"
+    },
+    "tube screamer": {
+      "block": "FX1",
+      "models": [
+        "Green Drive",
+        "Screamood"
+      ]
+    },
+    "ts808": {
+      "block": "FX1",
+      "models": [
+        "Green Drive"
+      ],
+      "likely": true
+    },
+    "blues driver": {
+      "block": "FX1",
+      "models": [
+        "Dr. Blues"
+      ],
+      "likely": true
+    },
+    "klon": {
+      "block": "FX1",
+      "models": [
+        "Prince Of Drive",
+        "Zen Garden"
+      ],
+      "likely": true
+    },
+    "big muff": {
+      "block": "FX1",
+      "models": [
+        "Big Pie"
+      ]
+    },
+    "fuzz face": {
+      "block": "FX1",
+      "models": [
+        "Face Fuzz"
+      ]
+    },
+    "tone bender": {
+      "block": "FX1",
+      "models": [
+        "Bend Fuzz"
+      ],
+      "likely": true
+    },
+    "rat": {
+      "block": "FX1",
+      "models": [
+        "Black Tail"
+      ],
+      "likely": true
+    },
+    "distortion+": {
+      "block": "FX1",
+      "models": [
+        "Plustortion"
+      ],
+      "likely": true
+    },
+    "guv'nor": {
+      "block": "FX1",
+      "models": [
+        "Governor"
+      ],
+      "likely": true
+    },
+    "phase 90": {
+      "block": "FX3",
+      "models": [
+        "90 Phaser"
+      ]
+    },
+    "uni-vibe": {
+      "block": "FX3",
+      "models": [
+        "Minivibe"
+      ]
+    },
+    "crybaby": {
+      "block": "FX1",
+      "models": [
+        "Cry Wah"
+      ]
+    },
+    "dyna comp": {
+      "block": "FX1",
+      "models": [
+        "Squeezer",
+        "Comprosso"
+      ],
+      "likely": true
+    },
+    "echoplex": {
+      "block": "DLY",
+      "models": [
+        "Ekopress 80",
+        "Tube Eko"
+      ],
+      "likely": true
+    },
+    "tape echo": {
+      "block": "DLY",
+      "models": [
+        "Tube Eko",
+        "Mag Eko",
+        "Ekopress 80"
+      ]
+    },
+    "analog delay": {
+      "block": "DLY",
+      "models": [
+        "Analog Eko"
+      ]
+    },
+    "tc 2290": {
+      "block": "DLY",
+      "models": [
+        "2290 Mod"
+      ]
+    },
+    "high gain": {
+      "block": "AMP",
+      "models": [
+        "Rector Dual M",
+        "Eddie 51",
+        "Engle Saga 1",
+        "Messe IV Lead 1",
+        "Dizzle VH S",
+        "Powerengle Lead"
+      ]
+    },
+    "crunch": {
+      "block": "AMP",
+      "models": [
+        "Marshell SLP",
+        "Marshell 50",
+        "Voxy 30HW TB",
+        "Black Deluxe",
+        "Soloist 100 Crunch"
+      ]
+    },
+    "clean amp": {
+      "block": "AMP",
+      "models": [
+        "Black Twin",
+        "Jazz Clean",
+        "Black Deluxe",
+        "Voxy 30HW Norm",
+        "Match 30 Clean"
+      ]
+    },
+    "metal amp": {
+      "block": "AMP",
+      "models": [
+        "Rector Dual M",
+        "Eddie 51",
+        "Engle Saga 1"
+      ]
+    }
+  },
+  "words": {
+    "_note": "what to change for common words; parameter names vary by model, so check algorithm_params",
+    "more gain / dirtier / heavier": "AMP Gain (or Volume on non-master amps) up; or a drive in FX1; or a higher-gain amp model",
+    "less gain / cleaner": "AMP Gain or Volume down; turn FX1/FX2 drives off; or a Clean amp model",
+    "brighter": "AMP Treble or Presence up; Bright On if the model has it; EQ 4kHz up",
+    "darker / warmer": "AMP Treble/Presence down; on Voxy amps Tone Cut up; EQ 4kHz down",
+    "less muddy / tighter": "AMP Bass down; CAB Low Cut up (e.g. 80-120); boost with low gain before a high-gain amp",
+    "more bass / fatter": "AMP Bass up; EQ 125Hz up",
+    "scooped (metal)": "AMP Middle down (25-40)",
+    "more mids / cut through the mix": "AMP Middle up (60-75); EQ 800Hz or 1.6kHz up",
+    "more space / ambient": "RVB Mix and Decay up; add DLY with Mix 20-35",
+    "dry / tight": "RVB off or Mix below 10; DLY off",
+    "quieter / louder": "set_volume (patch volume), or AMP Master/Output",
+    "less noise / hiss": "NR on, Threshold 30-50"
+  },
+  "archetypes": {
+    "clean_funk": {
+      "description": "bright, tight clean with compression, for funk rhythm",
+      "styles": [
+        "funk",
+        "disco",
+        "nile rodgers",
+        "chic",
+        "clean rhythm",
+        "фанк"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Comprosso",
+          "on": true,
+          "params": {
+            "Sustain": 45,
+            "Output": 55
+          }
+        },
+        "AMP": {
+          "model": "Black Twin",
+          "on": true,
+          "params": {
+            "Gain": 25,
+            "Master": 60,
+            "Bass": 40,
+            "Middle": 55,
+            "Treble": 65,
+            "Bright": 1
+          }
+        },
+        "CAB": {
+          "model": "Black Twin 2x12",
+          "on": true
+        },
+        "DLY": {
+          "on": false
+        },
+        "RVB": {
+          "model": "Room",
+          "on": true,
+          "params": {
+            "Mix": 12,
+            "Decay": 30
+          }
+        }
+      }
+    },
+    "clean_ambient": {
+      "description": "clean with chorus, delay and big reverb",
+      "styles": [
+        "ambient",
+        "worship",
+        "dream pop",
+        "clean arpeggio",
+        "post-rock clean",
+        "эмбиент",
+        "атмосфер"
+      ],
+      "blocks": {
+        "AMP": {
+          "model": "Black Twin",
+          "on": true,
+          "params": {
+            "Gain": 25,
+            "Master": 60,
+            "Bass": 45,
+            "Middle": 50,
+            "Treble": 60
+          }
+        },
+        "CAB": {
+          "model": "Black Twin 2x12",
+          "on": true
+        },
+        "FX3": {
+          "model": "Aozora Chorus",
+          "on": true,
+          "params": {
+            "Depth": 40,
+            "Rate": 30,
+            "Tone": 50
+          }
+        },
+        "DLY": {
+          "model": "Analog Eko",
+          "on": true,
+          "params": {
+            "Mix": 30,
+            "Feedback": 40,
+            "Time": 450
+          }
+        },
+        "RVB": {
+          "model": "Hall",
+          "on": true,
+          "params": {
+            "Mix": 35,
+            "Decay": 60
+          }
+        }
+      }
+    },
+    "jazz_clean": {
+      "description": "warm, dark clean for jazz",
+      "styles": [
+        "jazz",
+        "neo-soul",
+        "warm clean",
+        "джаз"
+      ],
+      "blocks": {
+        "FX1": {
+          "on": false
+        },
+        "FX2": {
+          "on": false
+        },
+        "AMP": {
+          "model": "Jazz Clean",
+          "on": true,
+          "params": {
+            "Volume": 50,
+            "Bright": 0,
+            "Bass": 55,
+            "Middle": 50,
+            "Treble": 35
+          }
+        },
+        "CAB": {
+          "model": "Jazz Twin 2x12",
+          "on": true
+        },
+        "RVB": {
+          "model": "Room",
+          "on": true,
+          "params": {
+            "Mix": 15,
+            "Decay": 35
+          }
+        }
+      }
+    },
+    "country_twang": {
+      "description": "bright clean with compression and slapback echo",
+      "styles": [
+        "country",
+        "chicken picking",
+        "rockabilly",
+        "twang",
+        "кантри"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Comprosso",
+          "on": true,
+          "params": {
+            "Sustain": 55,
+            "Output": 55
+          }
+        },
+        "AMP": {
+          "model": "Black Twin",
+          "on": true,
+          "params": {
+            "Gain": 30,
+            "Master": 60,
+            "Bass": 40,
+            "Middle": 45,
+            "Treble": 70,
+            "Bright": 1
+          }
+        },
+        "CAB": {
+          "model": "Black Twin 2x12",
+          "on": true
+        },
+        "DLY": {
+          "model": "Slapback",
+          "on": true,
+          "params": {
+            "Mix": 25,
+            "Feedback": 10,
+            "Time": 110
+          }
+        },
+        "RVB": {
+          "model": "Spring",
+          "on": true,
+          "params": {
+            "Mix": 15,
+            "Decay": 40,
+            "Tone": 55
+          }
+        }
+      }
+    },
+    "surf": {
+      "description": "clean with lots of spring reverb and tremolo",
+      "styles": [
+        "surf",
+        "spaghetti western",
+        "tremolo clean",
+        "серф",
+        "сёрф"
+      ],
+      "blocks": {
+        "AMP": {
+          "model": "Black Deluxe",
+          "on": true,
+          "params": {
+            "Volume": 40,
+            "Output": 60,
+            "Bass": 45,
+            "Treble": 65
+          }
+        },
+        "FX3": {
+          "model": "Custom Trem",
+          "on": true,
+          "params": {
+            "Depth": 50,
+            "Rate": 55
+          }
+        },
+        "RVB": {
+          "model": "Spring",
+          "on": true,
+          "params": {
+            "Mix": 50,
+            "Decay": 60,
+            "Tone": 60
+          }
+        }
+      }
+    },
+    "blues_crunch": {
+      "description": "edge-of-breakup blues with a light overdrive",
+      "styles": [
+        "blues",
+        "srv",
+        "texas blues",
+        "john mayer",
+        "light crunch",
+        "блюз"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Green Drive",
+          "on": true,
+          "params": {
+            "Gain": 30,
+            "Tone": 55,
+            "Volume": 70
+          }
+        },
+        "AMP": {
+          "model": "Black Deluxe",
+          "on": true,
+          "params": {
+            "Volume": 55,
+            "Output": 55,
+            "Bass": 50,
+            "Treble": 55
+          }
+        },
+        "CAB": {
+          "model": "Black Twin 2x12",
+          "on": true
+        },
+        "RVB": {
+          "model": "Spring",
+          "on": true,
+          "params": {
+            "Mix": 18,
+            "Decay": 40,
+            "Tone": 50
+          }
+        }
+      }
+    },
+    "british_chime": {
+      "description": "chimey British clean to light crunch",
+      "styles": [
+        "britpop",
+        "beatles",
+        "the edge",
+        "u2",
+        "indie",
+        "jangle",
+        "брит",
+        "инди"
+      ],
+      "blocks": {
+        "AMP": {
+          "model": "Voxy 30HW TB",
+          "on": true,
+          "params": {
+            "Volume": 45,
+            "Tone Cut": 30,
+            "Master": 60,
+            "Bass": 45,
+            "Treble": 65,
+            "Char": 0
+          }
+        },
+        "CAB": {
+          "model": "Voxy 2x12",
+          "on": true
+        },
+        "DLY": {
+          "model": "Analog Eko",
+          "on": true,
+          "params": {
+            "Mix": 20,
+            "Feedback": 25,
+            "Time": 380
+          }
+        },
+        "RVB": {
+          "model": "Room",
+          "on": true,
+          "params": {
+            "Mix": 15,
+            "Decay": 35
+          }
+        }
+      }
+    },
+    "classic_rock_crunch": {
+      "description": "plexi-style crunch, no pedals",
+      "styles": [
+        "classic rock",
+        "ac/dc",
+        "led zeppelin",
+        "the who",
+        "70s rock",
+        "классический рок",
+        "хард-рок 70"
+      ],
+      "blocks": {
+        "FX1": {
+          "on": false
+        },
+        "FX2": {
+          "on": false
+        },
+        "AMP": {
+          "model": "Marshell SLP",
+          "on": true,
+          "params": {
+            "Volume": 60,
+            "Presence": 55,
+            "Output": 60,
+            "Bass": 50,
+            "Middle": 65,
+            "Treble": 60
+          }
+        },
+        "CAB": {
+          "model": "UK Lead 4x12",
+          "on": true
+        },
+        "RVB": {
+          "model": "Room",
+          "on": true,
+          "params": {
+            "Mix": 10,
+            "Decay": 30
+          }
+        }
+      }
+    },
+    "80s_rock_lead": {
+      "description": "JCM800-style lead pushed by an overdrive, with delay",
+      "styles": [
+        "80s rock",
+        "hair metal",
+        "hard rock lead",
+        "guns n roses",
+        "slash",
+        "рок 80",
+        "хэви 80",
+        "хард рок"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Green Drive",
+          "on": true,
+          "params": {
+            "Gain": 10,
+            "Tone": 60,
+            "Volume": 80
+          }
+        },
+        "AMP": {
+          "model": "Marshell 800",
+          "on": true,
+          "params": {
+            "Gain": 70,
+            "Presence": 55,
+            "Master": 55,
+            "Bass": 50,
+            "Middle": 65,
+            "Treble": 60
+          }
+        },
+        "CAB": {
+          "model": "UK Lead 4x12",
+          "on": true
+        },
+        "NR": {
+          "model": "Smart Gate",
+          "on": true,
+          "params": {
+            "Threshold": 30
+          }
+        },
+        "DLY": {
+          "model": "Analog Eko",
+          "on": true,
+          "params": {
+            "Mix": 20,
+            "Feedback": 30,
+            "Time": 380
+          }
+        },
+        "RVB": {
+          "model": "Hall",
+          "on": true,
+          "params": {
+            "Mix": 15,
+            "Decay": 45
+          }
+        }
+      }
+    },
+    "gilmour_lead": {
+      "description": "sustaining fuzz lead with long delay and hall reverb, Gilmour-inspired",
+      "styles": [
+        "pink floyd",
+        "gilmour",
+        "comfortably numb",
+        "atmospheric solo",
+        "prog solo",
+        "гилмор",
+        "пинк флойд"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Big Pie",
+          "on": true,
+          "params": {
+            "Sustain": 55,
+            "Tone": 45,
+            "Volume": 60
+          }
+        },
+        "AMP": {
+          "model": "Black Twin",
+          "on": true,
+          "params": {
+            "Gain": 45,
+            "Master": 60,
+            "Bass": 45,
+            "Middle": 55,
+            "Treble": 55
+          }
+        },
+        "CAB": {
+          "model": "Hiway 4x12",
+          "on": true
+        },
+        "DLY": {
+          "model": "Tube Eko",
+          "on": true,
+          "params": {
+            "Mix": 30,
+            "Feedback": 35,
+            "Time": 440
+          }
+        },
+        "RVB": {
+          "model": "Hall",
+          "on": true,
+          "params": {
+            "Mix": 30,
+            "Decay": 60
+          }
+        }
+      }
+    },
+    "modern_metal_rhythm": {
+      "description": "tight high-gain rhythm: boosted Rectifier-style amp, gate, no reverb",
+      "styles": [
+        "metal",
+        "metalcore",
+        "nu metal",
+        "heavy rhythm",
+        "drop tuning",
+        "метал",
+        "металл",
+        "тяжел"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Green Drive",
+          "on": true,
+          "params": {
+            "Gain": 0,
+            "Tone": 60,
+            "Volume": 80
+          }
+        },
+        "AMP": {
+          "model": "Rector Dual M",
+          "on": true,
+          "params": {
+            "Gain": 65,
+            "Presence": 55,
+            "Master": 50,
+            "Bass": 55,
+            "Middle": 40,
+            "Treble": 60
+          }
+        },
+        "NR": {
+          "model": "Smart Gate",
+          "on": true,
+          "params": {
+            "Threshold": 45
+          }
+        },
+        "CAB": {
+          "model": "Rector 4x12",
+          "on": true
+        },
+        "DLY": {
+          "on": false
+        },
+        "RVB": {
+          "on": false
+        }
+      }
+    },
+    "thrash_rhythm": {
+      "description": "scooped, aggressive 80s thrash rhythm",
+      "styles": [
+        "thrash",
+        "metallica",
+        "megadeth",
+        "slayer",
+        "80s metal",
+        "трэш",
+        "треш",
+        "металлика"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Green Drive",
+          "on": true,
+          "params": {
+            "Gain": 0,
+            "Tone": 65,
+            "Volume": 75
+          }
+        },
+        "AMP": {
+          "model": "Messe IIC+ 1",
+          "on": true,
+          "params": {
+            "Gain": 65,
+            "Presence": 60,
+            "Master": 50,
+            "Bass": 55,
+            "Middle": 30,
+            "Treble": 65
+          }
+        },
+        "NR": {
+          "model": "Smart Gate",
+          "on": true,
+          "params": {
+            "Threshold": 40
+          }
+        },
+        "CAB": {
+          "model": "UK Lead 4x12",
+          "on": true
+        },
+        "RVB": {
+          "on": false
+        }
+      }
+    },
+    "high_gain_lead": {
+      "description": "smooth saturated lead with delay",
+      "styles": [
+        "shred",
+        "metal solo",
+        "satriani",
+        "vai",
+        "van halen lead",
+        "соло",
+        "шред"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Green Drive",
+          "on": true,
+          "params": {
+            "Gain": 15,
+            "Tone": 55,
+            "Volume": 75
+          }
+        },
+        "AMP": {
+          "model": "Eddie 51",
+          "on": true,
+          "params": {
+            "Gain": 70,
+            "Presence": 50,
+            "Master": 50,
+            "Bass": 50,
+            "Middle": 60,
+            "Treble": 55
+          }
+        },
+        "NR": {
+          "model": "Smart Gate",
+          "on": true,
+          "params": {
+            "Threshold": 30
+          }
+        },
+        "CAB": {
+          "model": "Eddie 4x12",
+          "on": true
+        },
+        "DLY": {
+          "model": "Analog Eko",
+          "on": true,
+          "params": {
+            "Mix": 22,
+            "Feedback": 30,
+            "Time": 420
+          }
+        },
+        "RVB": {
+          "model": "Hall",
+          "on": true,
+          "params": {
+            "Mix": 15,
+            "Decay": 45
+          }
+        }
+      }
+    },
+    "stoner_fuzz": {
+      "description": "thick fuzz into a big amp, dark",
+      "styles": [
+        "stoner",
+        "doom",
+        "sabbath",
+        "desert rock",
+        "fuzz rhythm",
+        "стоунер",
+        "дум"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Big Pie",
+          "on": true,
+          "params": {
+            "Sustain": 70,
+            "Tone": 40,
+            "Volume": 60
+          }
+        },
+        "AMP": {
+          "model": "Tangerine R100",
+          "on": true,
+          "params": {
+            "Gain": 50,
+            "Master": 55,
+            "Bass": 65,
+            "Middle": 55,
+            "Treble": 45
+          }
+        },
+        "CAB": {
+          "model": "Tang 4x12",
+          "on": true
+        },
+        "RVB": {
+          "model": "Room",
+          "on": true,
+          "params": {
+            "Mix": 10,
+            "Decay": 30
+          }
+        }
+      }
+    },
+    "shoegaze_wall": {
+      "description": "fuzz wall with shimmer reverb and long delay",
+      "styles": [
+        "shoegaze",
+        "my bloody valentine",
+        "post-rock crescendo",
+        "wall of sound",
+        "шугейз",
+        "пост-рок"
+      ],
+      "blocks": {
+        "FX1": {
+          "model": "Big Pie",
+          "on": true,
+          "params": {
+            "Sustain": 75,
+            "Tone": 50,
+            "Volume": 55
+          }
+        },
+        "AMP": {
+          "model": "Voxy 30HW TB",
+          "on": true,
+          "params": {
+            "Volume": 50,
+            "Tone Cut": 40,
+            "Master": 55,
+            "Bass": 50,
+            "Treble": 55
+          }
+        },
+        "CAB": {
+          "model": "Voxy 2x12",
+          "on": true
+        },
+        "DLY": {
+          "model": "Tube Eko",
+          "on": true,
+          "params": {
+            "Mix": 35,
+            "Feedback": 50,
+            "Time": 520
+          }
+        },
+        "RVB": {
+          "model": "Shimmer",
+          "on": true,
+          "params": {
+            "Mix": 45,
+            "Decay": 75
+          }
+        }
+      }
+    }
+  }
+}
