@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MCP server (stdio) for the Hotone Ampero One.
 
-Wraps the `ampero` CLI from ampero-re (branch ampero-one). No dependencies.
+Wraps the `ampero` CLI from the tuimazy2008/ampero-re fork. No dependencies.
 Edits go to the pedal's edit buffer (live, unsaved); only save_preset writes to memory,
 and it first stores the old contents of the target slot in backups/.
 """

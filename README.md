@@ -10,10 +10,10 @@ patch darker and add a spring reverb"*, and the pedal changes while you play.
 It has two parts:
 
 - **`mcp_server.py`**: an MCP server (stdio, Python 3 standard library only) with 13 tools.
-- **[`ampero-re`](https://github.com/tuimazy2008/ampero-re/tree/ampero-one)** (git submodule):
-  the `ampero` command-line tool from [macedo/ampero-re](https://github.com/macedo/ampero-re),
-  made to work with the Ampero One. That project was written for the original Ampero. The
-  MCP server calls this CLI.
+- **[`ampero-re`](https://github.com/tuimazy2008/ampero-re)** (git submodule): the `ampero`
+  command-line tool. It is a fork of [macedo/ampero-re](https://github.com/macedo/ampero-re),
+  which was written for the original Ampero and archived in October 2026. The fork adds
+  Ampero One support (detected automatically) and the commands the MCP server calls.
 
 Not affiliated with or endorsed by Hotone. This repository contains no Hotone firmware,
 software or presets.

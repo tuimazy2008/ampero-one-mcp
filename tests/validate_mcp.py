@@ -118,7 +118,7 @@ def main():
     # the expression pedal drives its target live, so compare against the state just before
     before = c.call("diff_with_saved")[1]
     err, txt = c.call("set_algorithm", module="AMP", algorithm="Black Twin")
-    check("set_algorithm refuses AMP with EXP assignment", err and "expression" in txt, txt[:90])
+    check("set_algorithm refuses AMP with EXP assignment", err and "expressão" in txt, txt[:90])
     err, txt = c.call("diff_with_saved")
     check("refusal sent nothing", not err and txt == before)
 
